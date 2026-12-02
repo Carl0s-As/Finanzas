@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoja de Evaluación Financiera — Inversión Neta, Flujos, VAN y TIR</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Cinta superior estilo Microsoft Excel -->
+    <header class="excel-ribbon">
+        <div class="excel-titlebar">
+            <div class="titlebar-brand">
+                <span class="excel-icon" aria-hidden="true">X</span>
+                <span class="workbook-name">Evaluacion_Financiera.xlsx</span>
+                <span class="workbook-tag">Presupuesto de Capital</span>
+            </div>
+            <div class="titlebar-right">
+                <button type="button" id="btn-export-xlsx" class="ribbon-btn ribbon-btn-export hidden" disabled>
+                    Exportar Excel (.xlsx)
+                </button>
+                <button type="button" id="btn-export-pdf" class="ribbon-btn ribbon-btn-export hidden" disabled>
+                    Exportar PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="excel-toolbar">
+            <div class="toolbar-group">
+                <span class="toolbar-label">Modalidad:</span>
+                <div class="excel-toggle-group" role="group" aria-label="Cantidad de alternativas">
+                    <button type="button" id="mode-single" class="excel-tab-btn active" data-evalmode="single">
+                        1 Proyecto
+                    </button>
+                    <button type="button" id="mode-compare" class="excel-tab-btn" data-evalmode="compare">
+                        2 Alternativas (A vs. B)
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-sep" aria-hidden="true"></div>
+
+            <div class="toolbar-group">
+                <span class="toolbar-label">Captura de flujos:</span>
+                <div class="excel-toggle-group" role="group" aria-label="Método de captura de flujos">
+                    <button type="button" class="excel-tab-btn active" data-flowmode="direct">
+                        Flujos / Precio × Unid.
+                    </button>
+                    <button type="button" class="excel-tab-btn" data-flowmode="statement">
+                        Estado de Resultados
+                    </button>
+                    <button type="button" class="excel-tab-btn" data-flowmode="growth">
+                        Proyección con Tasas (%)
+                    </button>
+                </div>
+            </div>
+
+            <div class="toolbar-sep" aria-hidden="true"></div>
+
+            <div class="toolbar-actions">
+                <button type="button" id="btn-calculate-top" class="ribbon-btn ribbon-btn-primary">
+                    Calcular solución
+                </button>
+                <button type="button" id="btn-clear" class="ribbon-btn ribbon-btn-neutral">
+                    Limpiar hoja
+                </button>
+            </div>
+        </div>
+
+        <div class="excel-formulabar">
+            <span class="cell-ref" id="active-cell-ref">A1</span>
+            <span class="fx-symbol">fx</span>
+            <span class="formula-status" id="formula-bar-text">= Captura los parámetros de entrada y presiona "Calcular solución"</span>
+        </div>
+    </header>
+
+    <main class="excel-workspace">
+        <!-- Alerta de validación -->
+        <div id="validation-alert" class="excel-alert hidden" role="alert"></div>
+
+        <!-- ===================================================================
+             SECCIÓN 1: VISTA INICIAL DE CAPTURA (ESTILO HOJA DE CÁLCULO)
+             =================================================================== -->
+        <section id="input-sheet-section" class="sheet-container" aria-label="Hoja de captura de datos">
+            <div class="sheet-grid-layout">
+                <!-- Bloque 1: Parámetros Generales -->
+                <div class="xl-block">
+                    <div class="xl-block-header">1. PARÁMETROS GENERALES</div>
+                    <table class="xl-table xl-input-table">
+                        <thead>
+                            <tr>
+                                <th class="col-rownum">#</th>
+                                <th>Parámetro</th>
+                                <th class="col-val">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="col-rownum">1</td>
+                                <td><label for="in-study-title">Título / Empresa</label></td>
+                                <td class="cell-editable">
+                                    <input type="text" id="in-study-title" class="xl-input xl-input-text" placeholder="Nombre de la empresa o estudio" data-ref="B1">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">2</td>
+                                <td><label for="in-study-type">Tipo de evaluación</label></td>
+                                <td class="cell-editable">
+                                    <select id="in-study-type" class="xl-input xl-input-text" data-ref="B2">
+                                        <option value="Proyecto de inversión">Proyecto de inversión</option>
+                                        <option value="Estudio de reemplazo">Estudio de reemplazo</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">3</td>
+                                <td><label for="in-horizon">Horizonte (años, 1 a 15)</label></td>
+                                <td class="cell-editable">
+                                    <input type="number" id="in-horizon" class="xl-input" min="1" max="15" step="1" placeholder="Ej. 5" data-ref="B3">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">4</td>
+                                <td><label for="in-tmar">Costo de capital / TMAR (%)</label></td>
+                                <td class="cell-editable">
+                                    <input type="number" id="in-tmar" class="xl-input" step="0.01" placeholder="0.00" data-ref="B4">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">5</td>
+                                <td><label for="in-partner-rate">Mínimo socios (%, opcional)</label></td>
+                                <td class="cell-editable">
+                                    <input type="number" id="in-partner-rate" class="xl-input" step="0.01" placeholder="0.00" data-ref="B5">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">6</td>
+                                <td><label for="in-isr">Tasa de impuestos ISR (%)</label></td>
+                                <td class="cell-editable">
+                                    <input type="number" id="in-isr" class="xl-input" step="0.01" placeholder="0.00" data-ref="B6">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Bloque 2: Inversión Inicial (Año 0) y Valor Terminal -->
+                <div class="xl-block">
+                    <div class="xl-block-header">2. INVERSIÓN INICIAL (AÑO 0), REEMPLAZO Y VALOR TERMINAL</div>
+                    <div class="table-scroll">
+                        <table class="xl-table xl-input-table" id="inv-capture-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-rownum">#</th>
+                                    <th>Concepto</th>
+                                    <th class="col-val">Opción A ($)</th>
+                                    <th class="col-val col-opt-b hidden">Opción B ($)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="col-rownum">7</td>
+                                    <td>Nombre de la alternativa</td>
+                                    <td class="cell-editable">
+                                        <input type="text" id="in-name-a" class="xl-input xl-input-text" placeholder="Opción A" data-ref="C7">
+                                    </td>
+                                    <td class="cell-editable col-opt-b hidden">
+                                        <input type="text" id="in-name-b" class="xl-input xl-input-text" placeholder="Opción B" data-ref="D7">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">8</td>
+                                    <td>Costo del equipo nuevo</td>
+                                    <td class="cell-editable"><input type="number" id="in-eq-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C8"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-eq-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D8"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">9</td>
+                                    <td>(+) Flete, instalación y puesta en marcha</td>
+                                    <td class="cell-editable"><input type="number" id="in-inst-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C9"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-inst-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D9"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">10</td>
+                                    <td>(+) Capital de trabajo inicial</td>
+                                    <td class="cell-editable"><input type="number" id="in-wc-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C10"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-wc-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D10"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">11</td>
+                                    <td>Precio de venta / toma equipo anterior (Año 0)</td>
+                                    <td class="cell-editable"><input type="number" id="in-oldsale-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C11"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-oldsale-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D11"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">12</td>
+                                    <td>Valor en libros equipo anterior (Año 0)</td>
+                                    <td class="cell-editable"><input type="number" id="in-oldbv-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C12"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-oldbv-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D12"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">13</td>
+                                    <td>Depreciación anual eq. anterior (solo reemplazo)</td>
+                                    <td class="cell-editable"><input type="number" id="in-olddep-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C13"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-olddep-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D13"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">14</td>
+                                    <td>Valor en libros equipo nuevo al final (Año N)</td>
+                                    <td class="cell-editable"><input type="number" id="in-newbv-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C14"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-newbv-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D14"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">15</td>
+                                    <td>Precio venta / desecho equipo nuevo al final (Año N)</td>
+                                    <td class="cell-editable"><input type="number" id="in-newsale-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C15"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-newsale-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D15"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">16</td>
+                                    <td>Recuperación de capital de trabajo (Año N)</td>
+                                    <td class="cell-editable"><input type="number" id="in-wcrec-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C16"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-wcrec-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D16"></td>
+                                </tr>
+                                <tr>
+                                    <td class="col-rownum">17</td>
+                                    <td>Valor residual final eq. anterior (solo reemplazo)</td>
+                                    <td class="cell-editable"><input type="number" id="in-oldres-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C17"></td>
+                                    <td class="cell-editable col-opt-b hidden"><input type="number" id="in-oldres-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D17"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloque 3A: Supuestos de Proyección con Tasas (visible solo en modo growth) -->
+            <div id="growth-inputs-panel" class="xl-block xl-mt hidden">
+                <div class="xl-block-header">3. SUPUESTOS DE PROYECCIÓN OPERATIVA CON TASAS</div>
+                <div class="table-scroll">
+                    <table class="xl-table xl-input-table">
+                        <thead>
+                            <tr>
+                                <th class="col-rownum">#</th>
+                                <th>Parámetro Operativo</th>
+                                <th class="col-val">Opción A</th>
+                                <th class="col-val col-opt-b hidden">Opción B</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="col-rownum">18</td>
+                                <td>Ingresos por ventas Año 1 ($)</td>
+                                <td class="cell-editable"><input type="number" id="in-rev1-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C18"></td>
+                                <td class="cell-editable col-opt-b hidden"><input type="number" id="in-rev1-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D18"></td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">19</td>
+                                <td>Crecimiento anual de ingresos (%)</td>
+                                <td class="cell-editable"><input type="number" id="in-g-rev-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C19"></td>
+                                <td class="cell-editable col-opt-b hidden"><input type="number" id="in-g-rev-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D19"></td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">20</td>
+                                <td>Costos variables (% sobre ingresos)</td>
+                                <td class="cell-editable"><input type="number" id="in-cvpct-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C20"></td>
+                                <td class="cell-editable col-opt-b hidden"><input type="number" id="in-cvpct-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D20"></td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">21</td>
+                                <td>Gastos fijos de operación Año 1 ($)</td>
+                                <td class="cell-editable"><input type="number" id="in-fc1-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C21"></td>
+                                <td class="cell-editable col-opt-b hidden"><input type="number" id="in-fc1-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D21"></td>
+                            </tr>
+                            <tr>
+                                <td class="col-rownum">22</td>
+                                <td>Crecimiento anual de gastos fijos (%)</td>
+                                <td class="cell-editable"><input type="number" id="in-g-fc-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C22"></td>
+                                <td class="cell-editable col-opt-b hidden"><input type="number" id="in-g-fc-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D22"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bloque 3B: Tabla Anual de Flujos / Estado de Resultados (visible en modo direct o statement) -->
+            <div id="annual-inputs-panel" class="xl-block xl-mt">
+                <div class="xl-block-header xl-header-flex">
+                    <span id="annual-block-title">3. FLUJOS DE EFECTIVO POR PERIODO</span>
+                    <button type="button" id="btn-copy-row1" class="xl-mini-btn">
+                        Copiar Año 1 al resto
+                    </button>
+                </div>
+                <div class="table-scroll">
+                    <table class="xl-table xl-input-table" id="annual-capture-table">
+                        <thead id="annual-thead"></thead>
+                        <tbody id="annual-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Botón principal de cálculo al pie de la hoja de captura -->
+            <div class="calculate-bar">
+                <button type="button" id="btn-calculate-main" class="btn-calc-excel">
+                    Calcular solución
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             SECCIÓN 2: VISTA DE RESULTADOS (OCULTA HASTA CALCULAR SOLUCIÓN)
+             =================================================================== -->
+        <section id="results-section" class="results-sheet hidden" aria-label="Resultados de la evaluación financiera">
+            <!-- Barra de exportación habilitada tras calcular -->
+            <div class="results-action-bar no-print">
+                <div class="results-status-badge">
+                    Soluciones calculadas correctamente
+                </div>
+                <div class="results-export-btns">
+                    <button type="button" id="btn-export-xlsx-2" class="btn-export btn-export-xlsx">
+                        Descargar Excel (.xlsx)
+                    </button>
+                    <button type="button" id="btn-export-pdf-2" class="btn-export btn-export-pdf">
+                        Exportar a PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Documento Ejecutivo Estructurado (Respeta exactamente el diseño de referencia) -->
+            <div class="executive-report" id="printable-report">
+                <div class="exec-banner">
+                    <span class="exec-num">01</span>
+                    <h1 class="exec-title" id="out-banner-title">EVALUACIÓN FINANCIERA</h1>
+                </div>
+                <p class="exec-subtitle" id="out-banner-subtitle"></p>
+
+                <!-- Tablas Superiores Lado a Lado: INVERSIÓN NETA y EVALUACIÓN -->
+                <div class="exec-top-grid">
+                    <div class="exec-panel">
+                        <h2 class="exec-section-heading">INVERSIÓN NETA</h2>
+                        <div class="table-scroll">
+                            <table class="xl-table xl-report-table" id="out-table-inv-resumen"></table>
+                        </div>
+                    </div>
+
+                    <div class="exec-panel">
+                        <h2 class="exec-section-heading">EVALUACIÓN</h2>
+                        <div class="table-scroll">
+                            <table class="xl-table xl-report-table" id="out-table-evaluacion"></table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla Central: FLUJOS INCREMENTALES / ANUALES -->
+                <div class="exec-panel xl-mt">
+                    <h2 class="exec-section-heading">FLUJOS INCREMENTALES / DE EFECTIVO</h2>
+                    <div class="table-scroll">
+                        <table class="xl-table xl-report-table" id="out-table-flujos-resumen"></table>
+                    </div>
+                    <p class="exec-footnote" id="out-flujos-footnote"></p>
+                </div>
+
+                <!-- Dictamen / Recomendación -->
+                <div class="exec-recommendation" id="out-recommendation-box">
+                    <h2 class="rec-heading" id="out-rec-title">RECOMENDACIÓN</h2>
+                    <p class="rec-body" id="out-rec-text"></p>
+                </div>
+
+                <!-- Desglose Matemático Completo de Hoja de Cálculo (Depreciación, ER, Descuento VAN y TIR) -->
+                <div id="detailed-breakdown-zone" class="breakdown-zone"></div>
+
+                <!-- Comprobación opcional por Interpolación de TIR -->
+                <div class="xl-block xl-mt no-print">
+                    <div class="xl-block-header xl-header-flex">
+                        <span>COMPROBACIÓN DE TIR POR INTERPOLACIÓN LINEAL (TASAS DE REFERENCIA)</span>
+                        <div class="interp-controls">
+                            <label>Tasa i₁ (%): <input type="number" id="in-interp-1" class="xl-input xl-input-sm" step="0.5" placeholder="12"></label>
+                            <label>Tasa i₂ (%): <input type="number" id="in-interp-2" class="xl-input xl-input-sm" step="0.5" placeholder="20"></label>
+                        </div>
+                    </div>
+                    <div id="out-interpolation" class="interp-content"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pestañas inferiores estilo libro de Excel -->
+    <footer class="excel-sheetbar no-print">
+        <div class="sheet-tabs">
+            <span class="sheet-tab active">Hoja 1 · Captura y Evaluación</span>
+        </div>
+        <div class="sheet-status" id="status-bar-summary">Listo</div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,750 @@
+/* ==========================================================================
+   Evaluador Financiero — Interfaz Estilo Hoja de Cálculo Microsoft Excel
+   ========================================================================== */
+
+:root {
+    --xl-green: #107c41;
+    --xl-green-dark: #185c37;
+    --xl-green-hover: #0c5e31;
+    --xl-green-soft: #e6f2ec;
+    --xl-green-zebra: #f4f9f6;
+
+    --xl-ribbon-bg: #f3f2f1;
+    --xl-toolbar-bg: #faf9f8;
+    --xl-canvas-bg: #ebeaeb;
+    --xl-sheet-bg: #ffffff;
+
+    --xl-header-cell: #efefef;
+    --xl-gridline: #d4d4d4;
+    --xl-border-dark: #b3b3b3;
+
+    --xl-text: #201f1e;
+    --xl-text-muted: #605e5c;
+    --xl-row-num: #595959;
+
+    --xl-viable-bg: #dff6dd;
+    --xl-viable-border: #107c41;
+    --xl-viable-text: #0b5a2e;
+
+    --xl-reject-bg: #fde7e9;
+    --xl-reject-border: #a4262c;
+    --xl-reject-text: #a4262c;
+
+    --xl-warn-bg: #fff4ce;
+    --xl-warn-border: #d89b00;
+    --xl-warn-text: #6b4c00;
+
+    --font-xl: "Segoe UI", Calibri, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    font-family: var(--font-xl);
+    font-size: 14px;
+    color: var(--xl-text);
+    background-color: var(--xl-canvas-bg);
+    line-height: 1.4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   Cinta Superior y Barra de Fórmulas (Estilo Excel)
+   ========================================================================== */
+.excel-ribbon {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--xl-ribbon-bg);
+    border-bottom: 1px solid var(--xl-border-dark);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.excel-titlebar {
+    background: var(--xl-green);
+    color: #ffffff;
+    padding: 0.42rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.titlebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.excel-icon {
+    width: 22px;
+    height: 22px;
+    background: #ffffff;
+    color: var(--xl-green);
+    font-weight: 800;
+    font-size: 0.82rem;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.workbook-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.workbook-tag {
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 0.1rem 0.5rem;
+    border-radius: 3px;
+}
+
+.titlebar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.excel-toolbar {
+    background: var(--xl-toolbar-bg);
+    padding: 0.45rem 1rem;
+    border-bottom: 1px solid var(--xl-gridline);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.toolbar-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--xl-text-muted);
+}
+
+.toolbar-sep {
+    width: 1px;
+    height: 22px;
+    background: var(--xl-gridline);
+}
+
+.toolbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.excel-toggle-group {
+    display: inline-flex;
+    border: 1px solid var(--xl-border-dark);
+    background: #ffffff;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.excel-tab-btn {
+    border: none;
+    border-right: 1px solid var(--xl-gridline);
+    background: #ffffff;
+    color: var(--xl-text);
+    padding: 0.32rem 0.72rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 120ms ease;
+}
+
+.excel-tab-btn:last-child {
+    border-right: none;
+}
+
+.excel-tab-btn:hover {
+    background: #f3f2f1;
+}
+
+.excel-tab-btn.active {
+    background: var(--xl-green-soft);
+    color: var(--xl-green-dark);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--xl-green);
+}
+
+.ribbon-btn {
+    padding: 0.35rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 120ms ease;
+}
+
+.ribbon-btn-primary {
+    background: var(--xl-green);
+    color: #ffffff;
+    border-color: var(--xl-green-dark);
+}
+
+.ribbon-btn-primary:hover {
+    background: var(--xl-green-hover);
+}
+
+.ribbon-btn-neutral {
+    background: #ffffff;
+    color: var(--xl-text);
+    border-color: var(--xl-border-dark);
+}
+
+.ribbon-btn-neutral:hover {
+    background: #edebe9;
+}
+
+.ribbon-btn-export {
+    background: #ffffff;
+    color: var(--xl-green-dark);
+    border-color: #ffffff;
+    padding: 0.24rem 0.68rem;
+    font-size: 0.76rem;
+}
+
+.ribbon-btn-export:hover {
+    background: var(--xl-green-soft);
+}
+
+/* Barra de fórmulas fx */
+.excel-formulabar {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    gap: 0.5rem;
+}
+
+.cell-ref {
+    min-width: 52px;
+    text-align: center;
+    padding: 0.1rem 0.35rem;
+    background: #f8f8f8;
+    border: 1px solid var(--xl-gridline);
+    color: var(--xl-text);
+    font-weight: 600;
+}
+
+.fx-symbol {
+    font-family: Cambria, Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--xl-text-muted);
+    padding: 0 0.35rem;
+    border-right: 1px solid var(--xl-gridline);
+}
+
+.formula-status {
+    color: var(--xl-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Área de Trabajo Tipo Libro de Cálculo
+   ========================================================================== */
+.excel-workspace {
+    flex: 1;
+    max-width: 1340px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.excel-alert {
+    background: var(--xl-warn-bg);
+    border: 1px solid var(--xl-warn-border);
+    border-left: 4px solid var(--xl-warn-border);
+    color: var(--xl-warn-text);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.sheet-container,
+.results-sheet {
+    background: var(--xl-sheet-bg);
+    border: 1px solid var(--xl-border-dark);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    padding: 1.1rem;
+}
+
+.sheet-grid-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+.xl-mt {
+    margin-top: 1rem;
+}
+
+.xl-block {
+    border: 1px solid var(--xl-border-dark);
+    background: #ffffff;
+}
+
+.xl-block-header {
+    background: var(--xl-green-dark);
+    color: #ffffff;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.xl-header-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.xl-mini-btn {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 0.18rem 0.6rem;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.xl-mini-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* ==========================================================================
+   Tablas con Cuadrícula Exacta de Hoja de Cálculo
+   ========================================================================== */
+.xl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.xl-table th,
+.xl-table td {
+    border: 1px solid var(--xl-gridline);
+    padding: 0.36rem 0.6rem;
+    vertical-align: middle;
+}
+
+.xl-input-table thead th {
+    background: var(--xl-header-cell);
+    color: #333333;
+    font-weight: 600;
+    font-size: 0.76rem;
+    text-align: center;
+}
+
+.col-rownum {
+    width: 34px;
+    background: var(--xl-header-cell);
+    color: var(--xl-row-num);
+    text-align: center;
+    font-size: 0.75rem;
+    user-select: none;
+}
+
+.col-val {
+    min-width: 145px;
+}
+
+.cell-editable {
+    padding: 0 !important;
+    background: #ffffff;
+    position: relative;
+}
+
+.cell-editable:focus-within {
+    outline: 2px solid var(--xl-green);
+    outline-offset: -2px;
+    z-index: 2;
+}
+
+.xl-input {
+    width: 100%;
+    border: none;
+    padding: 0.42rem 0.55rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    text-align: right;
+    color: var(--xl-text);
+    background: transparent;
+}
+
+.xl-input-text {
+    text-align: left;
+}
+
+.xl-input:focus {
+    outline: none;
+    background: #f9fdfb;
+}
+
+.xl-input::placeholder {
+    color: #b0adab;
+}
+
+.xl-input-sm {
+    width: 72px;
+    background: #ffffff;
+    border: 1px solid var(--xl-border-dark);
+    padding: 0.18rem 0.35rem;
+    margin-left: 0.25rem;
+}
+
+.calculate-bar {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-calc-excel {
+    background: var(--xl-green);
+    color: #ffffff;
+    border: 1px solid var(--xl-green-dark);
+    padding: 0.6rem 1.75rem;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    border-radius: 3px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.btn-calc-excel:hover {
+    background: var(--xl-green-hover);
+}
+
+/* ==========================================================================
+   Vista de Resultados y Exportación (Estructura Ejecutiva + Tablas Excel)
+   ========================================================================== */
+.results-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--xl-green);
+}
+
+.results-status-badge {
+    font-weight: 700;
+    color: var(--xl-green-dark);
+    font-size: 0.9rem;
+}
+
+.results-export-btns {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.btn-export {
+    padding: 0.45rem 1rem;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.btn-export-xlsx {
+    background: var(--xl-green);
+    color: #ffffff;
+    border-color: var(--xl-green-dark);
+}
+
+.btn-export-xlsx:hover {
+    background: var(--xl-green-hover);
+}
+
+.btn-export-pdf {
+    background: #2b579a;
+    color: #ffffff;
+    border-color: #1e3f72;
+}
+
+.btn-export-pdf:hover {
+    background: #1e3f72;
+}
+
+/* Formato del Reporte Ejecutivo (Respeta exactamente la estructura visual solicitada) */
+.exec-banner {
+    background: var(--xl-green-dark);
+    color: #ffffff;
+    display: flex;
+    align-items: stretch;
+}
+
+.exec-num {
+    background: #0d3b22;
+    padding: 0.7rem 1rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+}
+
+.exec-title {
+    padding: 0.7rem 1.15rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.exec-subtitle {
+    padding: 0.55rem 0.2rem 0.85rem;
+    color: var(--xl-text-muted);
+    font-size: 0.86rem;
+    font-weight: 500;
+}
+
+.exec-top-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+}
+
+.exec-section-heading {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--xl-green-dark);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.xl-report-table thead th {
+    background: var(--xl-green-dark);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border-color: #14492c;
+}
+
+.xl-report-table thead th.text-right,
+.xl-report-table td.text-right {
+    text-align: right;
+}
+
+.xl-report-table tbody tr:nth-child(even) {
+    background: var(--xl-green-zebra);
+}
+
+.xl-report-table td {
+    padding: 0.45rem 0.7rem;
+}
+
+.row-xl-subtotal td {
+    background: #eef3f0 !important;
+    font-weight: 600;
+    border-top: 1px solid var(--xl-border-dark);
+}
+
+.row-xl-total td {
+    background: var(--xl-green-soft) !important;
+    font-weight: 700;
+    color: #0f3d23;
+    border-top: 2px solid var(--xl-green);
+    border-bottom: 2px solid var(--xl-green);
+}
+
+.num-pos {
+    color: var(--xl-viable-text);
+    font-weight: 600;
+}
+
+.num-neg {
+    color: var(--xl-reject-text);
+    font-weight: 600;
+}
+
+.exec-footnote {
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    color: var(--xl-text-muted);
+    font-style: italic;
+}
+
+.exec-recommendation {
+    margin-top: 1.15rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--xl-border-dark);
+    border-left: 5px solid var(--xl-green);
+    background: var(--xl-viable-bg);
+}
+
+.exec-recommendation.is-rejected {
+    border-left-color: var(--xl-reject-border);
+    background: var(--xl-reject-bg);
+}
+
+.rec-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--xl-viable-text);
+    text-transform: uppercase;
+}
+
+.exec-recommendation.is-rejected .rec-heading {
+    color: var(--xl-reject-text);
+}
+
+.rec-body {
+    margin-top: 0.25rem;
+    font-size: 0.88rem;
+    color: var(--xl-text);
+}
+
+.breakdown-zone {
+    margin-top: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.interp-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+    font-size: 0.76rem;
+}
+
+.interp-content {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    background: #fcfcfc;
+}
+
+/* Barra de estado inferior tipo Excel */
+.excel-sheetbar {
+    background: var(--xl-ribbon-bg);
+    border-top: 1px solid var(--xl-border-dark);
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    height: 28px;
+}
+
+.sheet-tab {
+    display: inline-block;
+    background: #ffffff;
+    color: var(--xl-green-dark);
+    font-weight: 700;
+    padding: 0.2rem 0.9rem;
+    border-left: 1px solid var(--xl-border-dark);
+    border-right: 1px solid var(--xl-border-dark);
+    border-bottom: 2px solid var(--xl-green);
+}
+
+.sheet-status {
+    color: var(--xl-text-muted);
+}
+
+/* ==========================================================================
+   Responsividad e Impresión Limpia a PDF
+   ========================================================================== */
+@media (max-width: 980px) {
+    .sheet-grid-layout,
+    .exec-top-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar-actions {
+        margin-left: 0;
+    }
+}
+
+@media print {
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+
+    body {
+        background: #ffffff;
+    }
+
+    .excel-ribbon,
+    #input-sheet-section,
+    .no-print,
+    .excel-alert {
+        display: none !important;
+    }
+
+    .excel-workspace {
+        padding: 0;
+        max-width: 100%;
+    }
+
+    .results-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        display: block !important;
+    }
+
+    .exec-banner,
+    .xl-report-table thead th,
+    .row-xl-total td,
+    .exec-recommendation {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
