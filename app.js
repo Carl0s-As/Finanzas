@@ -717,11 +717,11 @@
 
         if (state.opMode === 'rates') return;
 
-        const nameA = dom.inNameA.value.trim() || 'Alternativa A';
-        const nameB = dom.inNameB.value.trim() || 'Alternativa B';
+        const nameA = dom.inNameA.value.trim() || 'Opción A';
+        const nameB = dom.inNameB.value.trim() || 'Opción B';
 
         if (state.opMode === 'table') {
-            dom.annualPanelTitle.textContent = `3. DATOS ANUALES DEL PLANTEAMIENTO (AÑO 1 A AÑO ${n})`;
+            dom.annualPanelTitle.textContent = 'TABLA ANUAL';
             dom.tableCvHelper.classList.remove('hidden');
 
             dom.annualThead.innerHTML = isComp
@@ -729,26 +729,26 @@
                     <tr>
                         <th class="col-rownum">#</th>
                         <th>Año</th>
-                        <th>Precio ($)</th>
+                        <th>Precio</th>
                         <th>Unid. ${esc(nameA)}</th>
-                        <th>Ventas / Incr. ${esc(nameA)} ($)</th>
-                        <th>Ahorros M.O./M.P. ${esc(nameA)} ($)</th>
-                        <th>Costos/Gastos ${esc(nameA)} ($)</th>
+                        <th>Ventas ${esc(nameA)}</th>
+                        <th>Ahorros ${esc(nameA)}</th>
+                        <th>Costos ${esc(nameA)}</th>
                         <th>Unid. ${esc(nameB)}</th>
-                        <th>Ventas / Incr. ${esc(nameB)} ($)</th>
-                        <th>Ahorros M.O./M.P. ${esc(nameB)} ($)</th>
-                        <th>Costos/Gastos ${esc(nameB)} ($)</th>
+                        <th>Ventas ${esc(nameB)}</th>
+                        <th>Ahorros ${esc(nameB)}</th>
+                        <th>Costos ${esc(nameB)}</th>
                     </tr>
                 `
                 : `
                     <tr>
                         <th class="col-rownum">#</th>
                         <th>Año</th>
-                        <th>Precio Unit. ($, opc.)</th>
-                        <th>Unidades (opc.)</th>
-                        <th>Ventas / Incremento Ventas ($)</th>
-                        <th>Ahorros en M.O. y M.P. ($)</th>
-                        <th>Costos y Gastos Operativos ($)</th>
+                        <th>Precio</th>
+                        <th>Unidades</th>
+                        <th>Ventas</th>
+                        <th>Ahorros</th>
+                        <th>Costos</th>
                     </tr>
                 `;
 
@@ -761,14 +761,14 @@
                         <td style="text-align:center;font-weight:700;">${i + 1}</td>
                         <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="price" value="${esc(r.price)}" placeholder="0.00"></td>
                         <td class="cell-editable"><input type="number" step="1" class="xl-input js-ann" data-idx="${i}" data-key="unitsA" value="${esc(r.unitsA)}" placeholder="0"></td>
-                        <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="salesA" value="${esc(r.salesA)}" placeholder="Auto si Precio×Unid"></td>
+                        <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="salesA" value="${esc(r.salesA)}" placeholder="0.00"></td>
                         <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="savingsA" value="${esc(r.savingsA)}" placeholder="0.00"></td>
                         <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="costsA" value="${esc(r.costsA)}" placeholder="0.00"></td>
                         ${
                             isComp
                                 ? `
                             <td class="cell-editable"><input type="number" step="1" class="xl-input js-ann" data-idx="${i}" data-key="unitsB" value="${esc(r.unitsB)}" placeholder="0"></td>
-                            <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="salesB" value="${esc(r.salesB)}" placeholder="Auto si Precio×Unid"></td>
+                            <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="salesB" value="${esc(r.salesB)}" placeholder="0.00"></td>
                             <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="savingsB" value="${esc(r.savingsB)}" placeholder="0.00"></td>
                             <td class="cell-editable"><input type="number" step="0.01" class="xl-input js-ann" data-idx="${i}" data-key="costsB" value="${esc(r.costsB)}" placeholder="0.00"></td>`
                                 : ''
@@ -778,7 +778,7 @@
             }
             dom.annualTbody.innerHTML = rows.join('');
         } else {
-            dom.annualPanelTitle.textContent = `3. FLUJOS DADOS DIRECTAMENTE EN EL ENUNCIADO (AÑO 1 A AÑO ${n})`;
+            dom.annualPanelTitle.textContent = 'FLUJOS DIRECTOS';
             dom.tableCvHelper.classList.add('hidden');
 
             dom.annualThead.innerHTML = isComp
@@ -786,20 +786,20 @@
                     <tr>
                         <th class="col-rownum">#</th>
                         <th>Año</th>
-                        <th>Precio ($, opc.)</th>
-                        <th>Unid. ${esc(nameA)} (opc.)</th>
-                        <th>Flujo ${esc(nameA)} ($)</th>
-                        <th>Unid. ${esc(nameB)} (opc.)</th>
-                        <th>Flujo ${esc(nameB)} ($)</th>
+                        <th>Precio</th>
+                        <th>Unid. ${esc(nameA)}</th>
+                        <th>Flujo ${esc(nameA)}</th>
+                        <th>Unid. ${esc(nameB)}</th>
+                        <th>Flujo ${esc(nameB)}</th>
                     </tr>
                 `
                 : `
                     <tr>
                         <th class="col-rownum">#</th>
                         <th>Año</th>
-                        <th>Precio ($, opc.)</th>
-                        <th>Unidades (opc.)</th>
-                        <th>Flujo del Periodo ($)</th>
+                        <th>Precio</th>
+                        <th>Unidades</th>
+                        <th>Flujo</th>
                     </tr>
                 `;
 
@@ -852,17 +852,17 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>Costo nuevo (Activo + Instalación + Cap. Trabajo)</td>
+                    <td>Costo nuevo</td>
                     <td class="text-right">${fmtMoney(resA.inv.grossNewOutlay)}</td>
                     ${isComp ? `<td class="text-right">${fmtMoney(resB.inv.grossNewOutlay)}</td>` : ''}
                 </tr>
                 <tr>
-                    <td>Venta / Toma equipo actual</td>
+                    <td>Venta / Toma</td>
                     <td class="text-right">${resA.oldSalePrice > 0 ? fmtMoney(-resA.oldSalePrice) : '$0.00'}</td>
                     ${isComp ? `<td class="text-right">${resB.oldSalePrice > 0 ? fmtMoney(-resB.oldSalePrice) : '$0.00'}</td>` : ''}
                 </tr>
                 <tr>
-                    <td>Efecto ISR (vs Valor en Libros ${fmtMoney(resA.oldBv)})</td>
+                    <td>Efecto ISR</td>
                     <td class="text-right">${fmtSignedMoney(resA.inv.isrCashEffect)}</td>
                     ${isComp ? `<td class="text-right">${fmtSignedMoney(resB.inv.isrCashEffect)}</td>` : ''}
                 </tr>
@@ -894,17 +894,17 @@
                     ${isComp ? `<td class="text-right">${resB.metrics.irr.valid ? fmtPct(resB.metrics.irrPct, 2) : esc(resB.metrics.irr.reason)}</td>` : ''}
                 </tr>
                 <tr>
-                    <td>PI (Índice de Rentabilidad)</td>
+                    <td>PI</td>
                     <td class="text-right">${resA.metrics.pi !== null ? resA.metrics.pi.toFixed(2) : '—'}</td>
                     ${isComp ? `<td class="text-right">${resB.metrics.pi !== null ? resB.metrics.pi.toFixed(2) : '—'}</td>` : ''}
                 </tr>
                 <tr>
-                    <td>Recuperación (Simple)</td>
+                    <td>Recuperación</td>
                     <td class="text-right">${fmtPayback(resA.metrics.paybackSimple)}</td>
                     ${isComp ? `<td class="text-right">${fmtPayback(resB.metrics.paybackSimple)}</td>` : ''}
                 </tr>
                 <tr>
-                    <td>Recuperación Descontada</td>
+                    <td>Recuperación descontada</td>
                     <td class="text-right">${fmtPayback(resA.metrics.paybackDisc)}</td>
                     ${isComp ? `<td class="text-right">${fmtPayback(resB.metrics.paybackDisc)}</td>` : ''}
                 </tr>
@@ -1030,20 +1030,20 @@
 
                     erHtml = `
                         <div class="xl-block">
-                            <div class="xl-block-header">${pfx}DEPRECIACIÓN CALCULADA (${fmtMoney(res.dep.applicableDep)}/AÑO) Y ESTADO DE RESULTADOS PROYECTADO</div>
+                            <div class="xl-block-header">${pfx}ESTADO DE RESULTADOS</div>
                             <div class="table-scroll">
                                 <table class="xl-table xl-report-table">
                                     <thead><tr><th>Concepto</th>${yrTh}</tr></thead>
                                     <tbody>
-                                        ${mkRow('Ingresos / Ahorros brutos', (r) => r.rev)}
-                                        ${mkRow('(−) Costos variables', (r) => r.vc)}
-                                        ${mkRow('(−) Gastos fijos / operativos', (r) => r.fc)}
-                                        ${mkRow('(−) Depreciación en línea recta', (r) => r.dep)}
-                                        ${mkRow('(=) Utilidad antes de impuestos (UAII)', (r) => r.uaii, 'row-xl-subtotal')}
-                                        ${mkRow(`(−) ISR (${fmtPct(common.isrPct, 0)})`, (r) => r.isr)}
-                                        ${mkRow('(=) Utilidad neta', (r) => r.netInc, 'row-xl-subtotal')}
-                                        ${mkRow('(+) Depreciación', (r) => r.dep)}
-                                        ${mkRow('(=) FLUJO NETO DE EFECTIVO OPERATIVO', (r) => r.opFlow, 'row-xl-total')}
+                                        ${mkRow('Ingresos', (r) => r.rev)}
+                                        ${mkRow('Costos variables', (r) => r.vc)}
+                                        ${mkRow('Gastos fijos', (r) => r.fc)}
+                                        ${mkRow('Depreciación', (r) => r.dep)}
+                                        ${mkRow('UAII', (r) => r.uaii, 'row-xl-subtotal')}
+                                        ${mkRow('ISR', (r) => r.isr)}
+                                        ${mkRow('Utilidad neta', (r) => r.netInc, 'row-xl-subtotal')}
+                                        ${mkRow('Depreciación', (r) => r.dep)}
+                                        ${mkRow('FLUJO OPERATIVO', (r) => r.opFlow, 'row-xl-total')}
                                     </tbody>
                                 </table>
                             </div>
@@ -1058,7 +1058,7 @@
                     const cpv = res.timeline.cumPv[t];
                     discRows.push(`
                         <tr>
-                            <td><strong>Año ${t}${t === 0 ? ' (Inversión Neta)' : ''}</strong></td>
+                            <td><strong>Año ${t}</strong></td>
                             <td class="text-right ${cf < 0 ? 'num-neg' : ''}">${fmtMoney(cf)}</td>
                             <td class="text-right">${res.timeline.factors[t].toFixed(5)}</td>
                             <td class="text-right ${pv < 0 ? 'num-neg' : ''}">${fmtMoney(pv)}</td>
@@ -1071,14 +1071,14 @@
                 return `
                     ${erHtml}
                     <div class="xl-block">
-                        <div class="xl-block-header">${pfx}TABLA DE DESCUENTO A VALOR PRESENTE, VAN Y RECUPERACIÓN</div>
+                        <div class="xl-block-header">${pfx}FLUJOS DESCONTADOS</div>
                         <div class="table-scroll">
                             <table class="xl-table xl-report-table">
                                 <thead>
                                     <tr>
                                         <th>Periodo</th>
                                         <th class="text-right">Flujo Nominal</th>
-                                        <th class="text-right">Factor (1+k)⁻ᵗ</th>
+                                        <th class="text-right">Factor</th>
                                         <th class="text-right">Valor Presente</th>
                                         <th class="text-right">Acumulado Simple</th>
                                         <th class="text-right">Acumulado Descontado</th>
@@ -1087,9 +1087,9 @@
                                 <tbody>
                                     ${discRows.join('')}
                                     <tr class="row-xl-total">
-                                        <td>VALOR ACTUAL NETO (VAN)</td>
+                                        <td>VAN</td>
                                         <td class="text-right">${fmtMoney(res.timeline.cumNom[res.n])}</td>
-                                        <td class="text-right">Suma VP (1..${res.n}): ${fmtMoney(res.timeline.sumPvFuture)}</td>
+                                        <td class="text-right">${fmtMoney(res.timeline.sumPvFuture)}</td>
                                         <td class="text-right">${fmtMoney(res.metrics.van)}</td>
                                         <td class="text-right">—</td>
                                         <td class="text-right">${fmtMoney(res.metrics.van)}</td>
@@ -1215,23 +1215,23 @@
             }));
             return {
                 statementHtml: `
-                    <p><strong>Planteamiento inicial:</strong> Manufacturas del Bajío evalúa renovar una línea de producción a <strong>5 años</strong> con costo de capital del <strong>12%</strong> e ISR del <strong>30%</strong>.</p>
+                    <p><strong>Manufacturas del Bajío:</strong> Horizonte <strong>5 años</strong> | Costo de capital <strong>12%</strong> | ISR <strong>30%</strong>.</p>
                     <div class="statement-grid">
                         <div class="statement-card">
-                            <h4>Datos de Inversión y Equipo Anterior</h4>
+                            <h4>Inversión</h4>
                             <ul>
-                                <li>Equipo nuevo: <strong>$1,200,000</strong> + flete e instalación <strong>$80,000</strong>.</li>
-                                <li>Capital de trabajo inicial: <strong>$150,000</strong> (se recupera al final).</li>
-                                <li>Equipo anterior: valor en libros hoy <strong>$100,000</strong>; se vende hoy en <strong>$150,000</strong>.</li>
-                                <li>Al Año 5 el equipo nuevo tendrá valor en libros de <strong>$180,000</strong> y se venderá en <strong>$250,000</strong>.</li>
+                                <li>Equipo nuevo: <strong>$1,200,000</strong> + instalación <strong>$80,000</strong>.</li>
+                                <li>Capital de trabajo: <strong>$150,000</strong>.</li>
+                                <li>Equipo actual: valor en libros <strong>$100,000</strong>; venta <strong>$150,000</strong>.</li>
+                                <li>Año 5: valor residual <strong>$180,000</strong>; precio venta <strong>$250,000</strong>.</li>
                             </ul>
                         </div>
                         <div class="statement-card">
-                            <h4>Datos Operativos del Planteamiento</h4>
+                            <h4>Operación</h4>
                             <ul>
-                                <li>Ingresos Año 1: <strong>$1,200,000</strong> (crecen <strong>6%</strong> anual desde el Año 2).</li>
-                                <li>Costos variables: <strong>50%</strong> de los ingresos.</li>
-                                <li>Gastos fijos Año 1: <strong>$280,000</strong> (crecen <strong>3%</strong> anual).</li>
+                                <li>Ingresos Año 1: <strong>$1,200,000</strong> (+<strong>6%</strong> anual).</li>
+                                <li>Costos variables: <strong>50%</strong>.</li>
+                                <li>Gastos fijos Año 1: <strong>$280,000</strong> (+<strong>3%</strong> anual).</li>
                             </ul>
                         </div>
                     </div>
@@ -1274,20 +1274,20 @@
 
             return {
                 statementHtml: `
-                    <p><strong>Planteamiento de referencia:</strong> Estudio de reemplazo a <strong>7 años</strong> entre dos equipos (Pelusa o Dieguito). Costo de capital: <strong>18%</strong> | Mínimo socios: <strong>28%</strong> | ISR: <strong>30%</strong>. Valor en libros del equipo actual: <strong>$3,800,000</strong>.</p>
+                    <p><strong>La Mano de Dios, S.A.:</strong> Horizonte <strong>7 años</strong> | Costo de capital <strong>18%</strong> | Mínimo socios <strong>28%</strong> | ISR <strong>30%</strong> | Valor en libros actual <strong>$3,800,000</strong>.</p>
                     <div class="statement-grid">
                         <div class="statement-card">
-                            <h4>Opción Pelusa</h4>
+                            <h4>Pelusa</h4>
                             <ul>
-                                <li>Costo nuevo: <strong>$9,500,000</strong>; Toma equipo actual: <strong>$3,500,000</strong>.</li>
-                                <li>Desecho incremental al Año 7: <strong>$100,000</strong>.</li>
+                                <li>Costo nuevo: <strong>$9,500,000</strong>; Toma: <strong>$3,500,000</strong>.</li>
+                                <li>Desecho Año 7: <strong>$100,000</strong>.</li>
                             </ul>
                         </div>
                         <div class="statement-card">
-                            <h4>Opción Dieguito</h4>
+                            <h4>Dieguito</h4>
                             <ul>
-                                <li>Costo nuevo: <strong>$12,200,000</strong>; Toma equipo actual: <strong>$4,000,000</strong>.</li>
-                                <li>Sin valor de desecho incremental al Año 7.</li>
+                                <li>Costo nuevo: <strong>$12,200,000</strong>; Toma: <strong>$4,000,000</strong>.</li>
+                                <li>Desecho Año 7: <strong>$0</strong>.</li>
                             </ul>
                         </div>
                     </div>
@@ -1347,22 +1347,22 @@
 
         return {
             statementHtml: `
-                <p><strong>Planteamiento inicial (Alfa S.A. de C.V.):</strong> Hace <strong>5 años</strong> se compró el equipo actual por <strong>$3,100,000</strong> con vida útil estimada de <strong>10 años</strong> y valor residual de <strong>$250,000</strong>. Impuestos ISR: <strong>48%</strong> | Costo de capital: <strong>14%</strong>. Se evalúan 2 proveedores a <strong>5 años</strong>:</p>
+                <p><strong>Alfa S.A. de C.V.:</strong> Equipo actual comprado hace <strong>5 años</strong> en <strong>$3,100,000</strong>, vida útil <strong>10 años</strong>, residual <strong>$250,000</strong> | ISR <strong>48%</strong> | Costo de capital <strong>14%</strong> | Horizonte <strong>5 años</strong>.</p>
                 <div class="statement-grid">
                     <div class="statement-card">
-                        <h4>Proveedor 1: Equipos Selectos</h4>
+                        <h4>Equipos Selectos</h4>
                         <ul>
-                            <li>Equipo: <strong>$4,000,000</strong> + instalación <strong>$500,000</strong>; recuperación al año 5 de <strong>$900,000</strong>.</li>
-                            <li>Toma el equipo actual al <strong>80% de su valor en libros</strong>.</li>
-                            <li>Año 1: +$1,000,000 ventas y $550,000 ahorros M.O./M.P. Años 2–5: +$1,000,000 ventas y $650,000 ahorros.</li>
+                            <li>Equipo: <strong>$4,000,000</strong> + instalación <strong>$500,000</strong>; residual <strong>$900,000</strong>.</li>
+                            <li>Toma equipo actual: <strong>80%</strong> valor en libros.</li>
+                            <li>Año 1: ventas +$1,000,000, ahorros $550,000. Años 2–5: ventas +$1,000,000, ahorros $650,000.</li>
                         </ul>
                     </div>
                     <div class="statement-card">
-                        <h4>Proveedor 2: Máquinas del Bajío</h4>
+                        <h4>Máquinas del Bajío</h4>
                         <ul>
-                            <li>Equipo ya instalado: <strong>$6,200,000</strong>; valor residual del <strong>20% de su valor total</strong>.</li>
-                            <li>Paga <strong>$1,500,000</strong> por el equipo actual.</li>
-                            <li>Ventas suben de $7.5M a $8.6M (<strong>+$1,100,000</strong>) y costos bajan de $2.5M a $1.6M (<strong>+$900,000 ahorro</strong>).</li>
+                            <li>Equipo instalado: <strong>$6,200,000</strong>; residual <strong>20%</strong>.</li>
+                            <li>Toma equipo actual: <strong>$1,500,000</strong>.</li>
+                            <li>Ventas +<strong>$1,100,000</strong>; ahorros <strong>$900,000</strong>.</li>
                         </ul>
                     </div>
                 </div>
@@ -1425,14 +1425,14 @@
         dom.exampleRenderedSolution.innerHTML = `
             <div class="executive-report">
                 <div class="exec-banner">
-                    <span class="exec-num">EJEMPLO</span>
+                    <span class="exec-num">01</span>
                     <h2 class="exec-title">${esc(parts.bannerTitle)}</h2>
                 </div>
                 <p class="exec-subtitle">${esc(parts.bannerSubtitle)}</p>
 
                 <div class="exec-top-grid">
                     <div class="exec-panel">
-                        <h3 class="exec-section-heading">INVERSIÓN NETA (CALCULADA DESDE EL PLANTEAMIENTO)</h3>
+                        <h3 class="exec-section-heading">INVERSIÓN NETA</h3>
                         <div class="table-scroll"><table class="xl-table xl-report-table">${parts.invTableHtml}</table></div>
                     </div>
                     <div class="exec-panel">
@@ -1442,7 +1442,7 @@
                 </div>
 
                 <div class="exec-panel xl-mt">
-                    <h3 class="exec-section-heading">FLUJOS DE EFECTIVO CALCULADOS</h3>
+                    <h3 class="exec-section-heading">FLUJOS DE EFECTIVO</h3>
                     <div class="table-scroll"><table class="xl-table xl-report-table">${parts.flujosTableHtml}</table></div>
                     <p class="exec-footnote">${esc(parts.footnoteText)}</p>
                 </div>
@@ -1805,11 +1805,11 @@
 
         if (!isCalc) {
             renderExampleTab();
-            dom.statusBarSummary.textContent = 'Viendo Hoja 2 · Ejercicio de Ejemplo Resuelto';
+            dom.statusBarSummary.textContent = 'Ejemplo';
         } else {
             dom.statusBarSummary.textContent = state.hasCalculated
-                ? 'Hoja 1 · Solución activa'
-                : 'Calculadora limpia · Lista para capturar datos iniciales';
+                ? 'Calculado'
+                : 'Listo';
         }
     }
 
@@ -1836,7 +1836,7 @@
         });
 
         refreshInputSheetLayout();
-        dom.statusBarSummary.textContent = 'Calculadora limpia · Lista para capturar datos iniciales';
+        dom.statusBarSummary.textContent = 'Listo';
     }
 
     function bindEvents() {

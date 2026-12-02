@@ -34,7 +34,8 @@
     --xl-warn-border: #d89b00;
     --xl-warn-text: #6b4c00;
 
-    --font-xl: "Segoe UI", Calibri, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    --font-xl: "IBM Plex Sans", "Aptos", "Trebuchet MS", sans-serif;
+    --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
 }
 
 *,
@@ -51,11 +52,13 @@ body {
     font-size: 14px;
     color: var(--xl-text);
     background-color: var(--xl-canvas-bg);
-    line-height: 1.4;
+    line-height: 1.45;
+    letter-spacing: -0.008em;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
 }
 
 .hidden {
@@ -287,6 +290,7 @@ body {
     background: #f8f8f8;
     border: 1px solid var(--xl-gridline);
     color: var(--xl-text);
+    font-family: var(--font-mono);
     font-weight: 600;
 }
 
@@ -461,7 +465,8 @@ body {
     background: var(--xl-header-cell);
     color: var(--xl-row-num);
     text-align: center;
-    font-size: 0.74rem;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
     user-select: none;
 }
 
@@ -498,14 +503,15 @@ body {
     width: 100%;
     border: none;
     padding: 0.4rem 0.52rem;
-    font-family: inherit;
-    font-size: 0.84rem;
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
     text-align: right;
     color: var(--xl-text);
     background: transparent;
 }
 
 .xl-input-text {
+    font-family: var(--font-xl);
     text-align: left;
 }
 
@@ -661,8 +667,13 @@ body {
     border-color: #14492c;
 }
 
-.xl-report-table thead th.text-right,
 .xl-report-table td.text-right {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.81rem;
+}
+
+.xl-report-table thead th.text-right {
     text-align: right;
 }
 
