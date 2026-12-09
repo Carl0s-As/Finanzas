@@ -34,7 +34,7 @@
         evalMode: 'single',        // 'single' | 'compare'
         projType: 'new',           // 'new' | 'replace'
         opMode: 'rates',           // 'rates' | 'table' | 'givenflows'
-        activeExampleId: 'alfa',
+        activeExampleId: 'textiles',
         hasCalculated: false,
         lastResult: null,
         annualRows: Array.from({ length: MAX_HORIZON }, createEmptyAnnualRow)
@@ -96,6 +96,8 @@
 
         inNameA: document.getElementById('in-name-a'),
         inNameB: document.getElementById('in-name-b'),
+        inTmarA: document.getElementById('in-tmar-a'),
+        inTmarB: document.getElementById('in-tmar-b'),
         inEqA: document.getElementById('in-eq-a'),
         inEqB: document.getElementById('in-eq-b'),
         inInstA: document.getElementById('in-inst-a'),
@@ -104,6 +106,8 @@
         inWcB: document.getElementById('in-wc-b'),
         inOldSaleA: document.getElementById('in-oldsale-a'),
         inOldSaleB: document.getElementById('in-oldsale-b'),
+        inOldBvOptA: document.getElementById('in-oldbv-opt-a'),
+        inOldBvOptB: document.getElementById('in-oldbv-opt-b'),
         inOldSalePctA: document.getElementById('in-oldsalepct-a'),
         inOldSalePctB: document.getElementById('in-oldsalepct-b'),
         inNewBvA: document.getElementById('in-newbv-a'),
@@ -377,13 +381,19 @@
     }
 
     function evaluateSingleOption(optSpec, commonSpec) {
-        const { n, tmarPct, k, partnerPct, isrPct, isrDec, oldAssetDerived, opMode, tableCvPct } = commonSpec;
+        const { n, partnerPct, isrPct, isrDec, oldAssetDerived, opMode, tableCvPct } = commonSpec;
+        const hasOptTmar =
+            optSpec.tmarRaw !== undefined && String(optSpec.tmarRaw).trim() !== '';
+        const tmarPct = hasOptTmar ? toNum(optSpec.tmarRaw) : commonSpec.tmarPct;
+        const k = tmarPct / 100;
 
         // 1. Costo total del activo nuevo y Valor en libros del equipo anterior
         const totalAssetCost = optSpec.eqCost + optSpec.instCost;
         const grossNewOutlay = totalAssetCost + optSpec.wcInit;
 
-        const oldBv = oldAssetDerived.currentBv;
+        const hasOptOldBv =
+            optSpec.oldBvRaw !== undefined && String(optSpec.oldBvRaw).trim() !== '';
+        const oldBv = hasOptOldBv ? toNum(optSpec.oldBvRaw) : oldAssetDerived.currentBv;
         const oldSalePrice =
             optSpec.oldSaleAmt > 0
                 ? optSpec.oldSaleAmt
@@ -653,10 +663,12 @@
             },
             optA: {
                 name: dom.inNameA.value.trim() || 'Alternativa A',
+                tmarRaw: dom.inTmarA.value,
                 eqCost: toNum(dom.inEqA.value),
                 instCost: toNum(dom.inInstA.value),
                 wcInit: toNum(dom.inWcA.value),
                 oldSaleAmt: toNum(dom.inOldSaleA.value),
+                oldBvRaw: dom.inOldBvOptA.value,
                 oldSalePct: toNum(dom.inOldSalePctA.value),
                 newBvAmt: toNum(dom.inNewBvA.value),
                 newBvPct: toNum(dom.inNewBvPctA.value),
@@ -674,10 +686,12 @@
             },
             optB: {
                 name: dom.inNameB.value.trim() || 'Alternativa B',
+                tmarRaw: dom.inTmarB.value,
                 eqCost: toNum(dom.inEqB.value),
                 instCost: toNum(dom.inInstB.value),
                 wcInit: toNum(dom.inWcB.value),
                 oldSaleAmt: toNum(dom.inOldSaleB.value),
+                oldBvRaw: dom.inOldBvOptB.value,
                 oldSalePct: toNum(dom.inOldSalePctB.value),
                 newBvAmt: toNum(dom.inNewBvB.value),
                 newBvPct: toNum(dom.inNewBvPctB.value),
@@ -837,7 +851,12 @@
         const titleSuffix = isComp ? `${resA.name} vs. ${resB.name}` : resA.name;
         const bannerTitle = `${common.studyTitle} — ${titleSuffix}`;
 
-        const subItems = [common.studyTypeLabel, `Costo de capital ${fmtPct(common.tmarPct, 2)}`];
+        const diffTmar = isComp && Math.abs(resA.tmarPct - resB.tmarPct) > 1e-6;
+        const tmarLabel = diffTmar
+            ? `Costo de capital: ${resA.name} ${fmtPct(resA.tmarPct, 2)} / ${resB.name} ${fmtPct(resB.tmarPct, 2)}`
+            : `Costo de capital ${fmtPct(resA.tmarPct, 2)}`;
+
+        const subItems = [common.studyTypeLabel, tmarLabel];
         if (common.partnerPct > 0) subItems.push(`Mínimo socios ${fmtPct(common.partnerPct, 2)}`);
         subItems.push(`ISR ${fmtPct(common.isrPct, 2)}`);
         const bannerSubtitle = subItems.join(' | ');
@@ -883,8 +902,17 @@
                 </tr>
             </thead>
             <tbody>
+                ${
+                    diffTmar
+                        ? `<tr>
+                            <td>Costo de capital</td>
+                            <td class="text-right">${fmtPct(resA.tmarPct, 2)}</td>
+                            <td class="text-right">${fmtPct(resB.tmarPct, 2)}</td>
+                        </tr>`
+                        : ''
+                }
                 <tr class="row-xl-total">
-                    <td>VPN ${fmtPct(common.tmarPct, 1)}</td>
+                    <td>${diffTmar ? 'VPN' : `VPN ${fmtPct(resA.tmarPct, 1)}`}</td>
                     <td class="text-right ${resA.metrics.van >= 0 ? 'num-pos' : 'num-neg'}">${fmtMoney(resA.metrics.van)}</td>
                     ${isComp ? `<td class="text-right ${resB.metrics.van >= 0 ? 'num-pos' : 'num-neg'}">${fmtMoney(resB.metrics.van)}</td>` : ''}
                 </tr>
@@ -1007,8 +1035,15 @@
             } else if (aOk || bOk) {
                 const win = aOk ? resA : resB;
                 const los = aOk ? resB : resA;
-                recTitle = `RECOMENDACIÓN: ELEGIR ${win.name.toUpperCase()}`;
-                recText = `Única alternativa rentable con VPN de ${fmtMoney(win.metrics.van)}. La opción ${los.name} se rechaza (VPN = ${fmtMoney(los.metrics.van)}).`;
+                recTitle = `RECOMENDACIÓN: ACEPTAR ${win.name.toUpperCase()} Y RECHAZAR ${los.name.toUpperCase()}`;
+                recText = `${win.name} se acepta porque su VAN es positivo (${fmtMoney(win.metrics.van)}) y su TIR (${
+                    win.metrics.irr.valid ? fmtPct(win.metrics.irrPct, 2) : 'N/A'
+                }) supera su costo de capital (${fmtPct(win.tmarPct, 2)}). ${los.name} se rechaza porque su VAN es negativo (${fmtMoney(
+                    los.metrics.van
+                )}) y su TIR (${los.metrics.irr.valid ? fmtPct(los.metrics.irrPct, 2) : 'N/A'}) no alcanza su costo de capital (${fmtPct(
+                    los.tmarPct,
+                    2
+                )}).`;
             } else {
                 recRejected = true;
                 recTitle = 'RECOMENDACIÓN: RECHAZAR AMBAS ALTERNATIVAS';
@@ -1209,6 +1244,79 @@
        Pestaña 2 Aparte: Ejercicios de Ejemplo (Planteamiento -> Solución)
        ========================================================================== */
     function getExampleDefinition(caseId) {
+        if (caseId === 'textiles') {
+            const emptyRows = Array.from({ length: 5 }, () => ({
+                price: '', units: '', sales: '', savings: '', costs: '', flow: ''
+            }));
+            return {
+                statementHtml: `
+                    <p><strong>01 Textiles vs. Panificadora:</strong> Horizonte <strong>5 años</strong> | ISR <strong>30%</strong> | Recuperación del <strong>100%</strong> del capital de trabajo al Año 5.</p>
+                    <div class="statement-grid">
+                        <div class="statement-card">
+                            <h4>Empresa A · Textiles del Norte</h4>
+                            <ul>
+                                <li>Equipo nuevo: <strong>$850,000</strong> + instalación <strong>$60,000</strong>; capital de trabajo <strong>$100,000</strong>.</li>
+                                <li>Equipo anterior: venta <strong>$70,000</strong> vs. valor en libros <strong>$40,000</strong>.</li>
+                                <li>Ingresos Año 1: <strong>$900,000</strong> (+<strong>5%</strong> anual); costos variables <strong>48%</strong>; gastos fijos <strong>$200,000</strong> (+<strong>3%</strong> anual).</li>
+                                <li>Año 5: valor en libros <strong>$100,000</strong>; venta esperada <strong>$140,000</strong> | TREMA <strong>11%</strong>.</li>
+                            </ul>
+                        </div>
+                        <div class="statement-card">
+                            <h4>Empresa B · Panificadora La Espiga</h4>
+                            <ul>
+                                <li>Equipo nuevo: <strong>$780,000</strong> + instalación <strong>$40,000</strong>; capital de trabajo <strong>$90,000</strong>.</li>
+                                <li>Equipo anterior: venta <strong>$50,000</strong> vs. valor en libros <strong>$70,000</strong>.</li>
+                                <li>Ingresos Año 1: <strong>$800,000</strong> (+<strong>4%</strong> anual); costos variables <strong>58%</strong>; gastos fijos <strong>$170,000</strong> (+<strong>3.5%</strong> anual).</li>
+                                <li>Año 5: valor en libros <strong>$90,000</strong>; venta esperada <strong>$60,000</strong> | TREMA <strong>12%</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                model: {
+                    studyTitle: '01 TEXTILES VS. PANIFICADORA',
+                    n: 5,
+                    tmarPct: 11,
+                    partnerPct: 0,
+                    isrPct: 30,
+                    recoverWc: true,
+                    opMode: 'rates',
+                    tableCvPct: 0,
+                    isCompare: true,
+                    oldAsset: { enabled: true, mode: 'bookvalue', directBv: 40000 },
+                    optA: {
+                        name: 'Textiles del Norte',
+                        tmarRaw: '11',
+                        eqCost: 850000,
+                        instCost: 60000,
+                        wcInit: 100000,
+                        oldSaleAmt: 70000,
+                        oldBvRaw: '40000',
+                        oldSalePct: 0,
+                        newBvAmt: 100000,
+                        newBvPct: 0,
+                        newSaleRaw: '140000',
+                        rates: { rev1: 900000, gRev: 5, sav1: 0, cvPct: 48, cvAmt: 0, fc1: 200000, gFc: 3 },
+                        tableRows: emptyRows
+                    },
+                    optB: {
+                        name: 'Panificadora La Espiga',
+                        tmarRaw: '12',
+                        eqCost: 780000,
+                        instCost: 40000,
+                        wcInit: 90000,
+                        oldSaleAmt: 50000,
+                        oldBvRaw: '70000',
+                        oldSalePct: 0,
+                        newBvAmt: 90000,
+                        newBvPct: 0,
+                        newSaleRaw: '60000',
+                        rates: { rev1: 800000, gRev: 4, sav1: 0, cvPct: 58, cvAmt: 0, fc1: 170000, gFc: 3.5 },
+                        tableRows: emptyRows
+                    }
+                }
+            };
+        }
+
         if (caseId === 'manufacturas') {
             const emptyRows = Array.from({ length: 5 }, () => ({
                 price: '', units: '', sales: '', savings: '', costs: '', flow: ''
@@ -1495,10 +1603,12 @@
                 (isA ? elA : elB).value = val !== 0 && val !== '' ? String(val) : '';
             };
             (isA ? dom.inNameA : dom.inNameB).value = opt.name;
+            (isA ? dom.inTmarA : dom.inTmarB).value = opt.tmarRaw || '';
             set(dom.inEqA, dom.inEqB, opt.eqCost);
             set(dom.inInstA, dom.inInstB, opt.instCost);
             set(dom.inWcA, dom.inWcB, opt.wcInit);
             set(dom.inOldSaleA, dom.inOldSaleB, opt.oldSaleAmt);
+            (isA ? dom.inOldBvOptA : dom.inOldBvOptB).value = opt.oldBvRaw || '';
             set(dom.inOldSalePctA, dom.inOldSalePctB, opt.oldSalePct);
             set(dom.inNewBvA, dom.inNewBvB, opt.newBvAmt);
             set(dom.inNewBvPctA, dom.inNewBvPctB, opt.newBvPct);

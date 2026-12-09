@@ -217,6 +217,12 @@
                                         <td class="cell-editable"><input type="text" id="in-name-a" class="xl-input xl-input-text" placeholder="Opción A" data-ref="C10"></td>
                                         <td class="cell-editable col-opt-b hidden"><input type="text" id="in-name-b" class="xl-input xl-input-text" placeholder="Opción B" data-ref="D10"></td>
                                     </tr>
+                                    <tr class="col-opt-b hidden">
+                                        <td class="col-rownum">10b</td>
+                                        <td>Costo de capital individual (%)</td>
+                                        <td class="cell-editable"><input type="number" id="in-tmar-a" class="xl-input" step="0.01" placeholder="Usa general" data-ref="C10B"></td>
+                                        <td class="cell-editable col-opt-b hidden"><input type="number" id="in-tmar-b" class="xl-input" step="0.01" placeholder="Usa general" data-ref="D10B"></td>
+                                    </tr>
                                     <tr>
                                         <td class="col-rownum">11</td>
                                         <td>Costo del equipo ($)</td>
@@ -240,6 +246,12 @@
                                         <td>Venta equipo actual ($)</td>
                                         <td class="cell-editable"><input type="number" id="in-oldsale-a" class="xl-input" step="0.01" placeholder="0.00" data-ref="C14"></td>
                                         <td class="cell-editable col-opt-b hidden"><input type="number" id="in-oldsale-b" class="xl-input" step="0.01" placeholder="0.00" data-ref="D14"></td>
+                                    </tr>
+                                    <tr class="row-replace-only hidden">
+                                        <td class="col-rownum">14b</td>
+                                        <td>Valor en libros actual ($)</td>
+                                        <td class="cell-editable"><input type="number" id="in-oldbv-opt-a" class="xl-input" step="0.01" placeholder="Usa equipo actual" data-ref="C14B"></td>
+                                        <td class="cell-editable col-opt-b hidden"><input type="number" id="in-oldbv-opt-b" class="xl-input" step="0.01" placeholder="Usa equipo actual" data-ref="D14B"></td>
                                     </tr>
                                     <tr class="row-replace-only hidden">
                                         <td class="col-rownum">15</td>
@@ -444,7 +456,10 @@
                     <strong class="example-heading">EJEMPLO</strong>
                     <div class="example-actions">
                         <div class="excel-toggle-group" role="group" aria-label="Ejemplos">
-                            <button type="button" class="excel-tab-btn active" data-excase="alfa">
+                            <button type="button" class="excel-tab-btn active" data-excase="textiles">
+                                01 Textiles vs. Panificadora
+                            </button>
+                            <button type="button" class="excel-tab-btn" data-excase="alfa">
                                 Alfa S.A.
                             </button>
                             <button type="button" class="excel-tab-btn" data-excase="manufacturas">
